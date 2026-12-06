@@ -1,6 +1,6 @@
 #include "GradientRenderer.h"
 #include "gl_util.h"
-#include <chrono>
+#include <string>
 
 namespace chromaforge {
 namespace {
@@ -18,10 +18,9 @@ const char* kFragmentShader = R"GLSL(
 precision highp float;
 in vec2 vUV;
 out vec4 fragColor;
-uniform float uTime;
 void main() {
     vec3 col = vec3(vUV.x);
-    col += 0.015 * sin(uTime * 2.0 + vUV.x * 12.0);
+    col += 0.015 * sin(vUV.x * 12.0);
     fragColor = vec4(col, 1.0);
 }
 )GLSL";
@@ -32,8 +31,7 @@ GradientRenderer::~GradientRenderer() { shutdown(); }
 
 bool GradientRenderer::initialize() {
     caps_ = queryCapabilities();
-    bool okPipeline = floatPipeline_.initialize();
-    if (!okPipeline) return false;
+    if (!floatPipeline_.initialize()) return false;
 
     GLuint vs = compileShader(GL_VERTEX_SHADER, kVertexShader);
     GLuint fs = compileShader(GL_FRAGMENT_SHADER, kFragmentShader);

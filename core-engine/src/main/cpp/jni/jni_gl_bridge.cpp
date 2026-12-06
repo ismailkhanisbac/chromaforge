@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <string>
 #include "GradientRenderer.h"
 
 extern "C" JNIEXPORT jlong JNICALL
@@ -25,5 +26,6 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_chromaforge_engine_NativeGradient_getCapabilities(JNIEnv* env, jobject, jlong handle) {
     auto* r = reinterpret_cast<chromaforge::GradientRenderer*>(handle);
     if (!r) return env->NewStringUTF("No renderer");
-    return env->NewStringUTF(r->getCapabilities().c_str());
+    std::string caps = r->getCapabilities();
+    return env->NewStringUTF(caps.c_str());
 }

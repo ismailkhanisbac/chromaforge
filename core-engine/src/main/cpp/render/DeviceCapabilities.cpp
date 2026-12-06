@@ -1,6 +1,6 @@
 #include "DeviceCapabilities.h"
 #include "gl_util.h"
-#include <sstream>
+#include <cstring>
 
 namespace chromaforge {
 DeviceCapabilities queryCapabilities() {
@@ -18,18 +18,17 @@ DeviceCapabilities queryCapabilities() {
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &caps.maxTextureSize);
     glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &caps.max3DTextureSize);
 
+    if (caps.version.find("OpenGL ES 3.2") != std::string::npos || 
+        caps.version.find("OpenGL ES 3.1") != std::string::npos) {
+        caps.supportsRGBA16F = true;
+    }
+    
     const char* extStr = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
     if (extStr) {
-        std::stringstream ss(extStr);
-        std::string ext;
-        while (ss >> ext) {
-            if (ext == "GL_EXT_color_buffer_half_float" || ext == "GL_EXT_color_buffer_float") {
-                caps.supportsRGBA16F = true;
-            }
+        if (strstr(extStr, "GL_EXT_color_buffer_half_float") != nullptr ||
+            strstr(extStr, "GL_EXT_color_buffer_float") != nullptr) {
+            caps.supportsRGBA16F = true;
         }
-    }
-    if (caps.version.find("OpenGL ES 3.2") != std::string::npos) {
-        caps.supportsRGBA16F = true;
     }
     return caps;
 }
